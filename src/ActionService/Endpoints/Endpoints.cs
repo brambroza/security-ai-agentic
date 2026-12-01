@@ -112,7 +112,7 @@ public static class EndpointMap
                 return Results.BadRequest(new { message = "ต้องระบุ policyId และ changes (JSON object)" });
 
             var alert = new Alert("console", Guid.NewGuid().ToString(), null, 0, ["console"], p.Reason,
-                null, null, null, null, null, false, $"เสนอโดย {p.ProposedBy}: {p.Reason}");
+                null, null, null, null, null, null, false, $"เสนอโดย {p.ProposedBy}: {p.Reason}");
             var plan = new ActionPlan("change_fw_policy", Tier.Approve, p.PolicyId, p.PolicyId,
                 $"แก้ FortiGate policy {p.PolicyId}", true, true, p.Verify ?? [], null, null,
                 new Dictionary<string, string> { ["changes"] = p.Changes.GetRawText() });

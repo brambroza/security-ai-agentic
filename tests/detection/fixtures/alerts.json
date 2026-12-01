@@ -1,0 +1,8 @@
+{"timestamp":"2026-12-01T10:14:59.000+0700","rule":{"id":"100100"},"agent":{"id":"012","name":"PC-LAB-01"}}
+{"timestamp":"2026-12-01T10:15:20.100+0700","rule":{"id":"100100"},"agent":{"id":"012","name":"PC-LAB-01"}}
+{"timestamp":"2026-12-01T10:15:58.000+0700","rule":{"id":"100101"},"agent":{"id":"012","name":"PC-LAB-01"}}
+{"timestamp":"2026-12-01T10:16:30.000+0700","rule":{"id":"100102"},"agent":{"id":"012","name":"PC-LAB-01"}}
+{"timestamp":"2026-12-01T10:16:40.000+0700","rule":{"id":"100103"},"agent":{"id":"013","name":"PC-OTHER"}}
+{"timestamp":"2026-12-01T10:17:10.000+0700","rule":{"id":"100114"},"agent":{"id":"000","name":"wazuh-manager"}}
+not json at all
+{"timestamp":"2026-12-01T10:17:30.000+0700","rule":{"id":"100116"},"agent":{"id":"000","name":"wazuh-manager"}}

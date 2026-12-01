@@ -28,7 +28,7 @@ public sealed class ActionRule
     public string Tier { get; set; } = "approve";
     public string Title { get; set; } = "{action} {target}";
     public List<Condition> When { get; set; } = [];
-    /// <summary>srcip | agent_id | host</summary>
+    /// <summary>srcip | dstip | agent_id | host</summary>
     public string Target { get; set; } = "srcip";
     public bool ExternalOnly { get; set; }
     public bool InternalOnly { get; set; }
@@ -106,6 +106,7 @@ public sealed class ActionPolicy(PolicyFile file)
             var target = rule.Target switch
             {
                 "srcip" => alert.SrcIp,
+                "dstip" => alert.DstIp,
                 "agent_id" => alert.AgentId,
                 "host" => alert.Host ?? alert.AgentName,
                 _ => null
@@ -122,7 +123,7 @@ public sealed class ActionPolicy(PolicyFile file)
                 parameters["service"] = svc;
             }
 
-            var lookup = rule.Target == "srcip" ? target : alert.AgentIp ?? alert.AgentName ?? alert.Host ?? target;
+            var lookup = rule.Target is "srcip" or "dstip" ? target : alert.AgentIp ?? alert.AgentName ?? alert.Host ?? target;
             var display = rule.Target == "agent_id" ? alert.AgentName ?? target : target;
 
             return new ActionPlan(

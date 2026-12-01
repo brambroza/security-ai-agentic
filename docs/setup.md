@@ -56,7 +56,8 @@ LINE ต้องเรียก webhook และเปิดหน้า LIFF 
 Manager (`deploy/wazuh/manager/`)
 1. `custom-actionsvc` → `/var/ossec/integrations/` แล้ว `chown root:wazuh` และ `chmod 750`
 2. เพิ่ม `ossec-snippet.xml` ใน `/var/ossec/etc/ossec.conf` (แก้ `INGEST_API_KEY` และ IP)
-3. `local_rules.xml` → `/var/ossec/etc/rules/` ทดสอบด้วย `/var/ossec/bin/wazuh-logtest`
+3. `local_rules.xml` → `/var/ossec/etc/rules/` ทดสอบด้วย `/var/ossec/bin/wazuh-logtest` และ `tests/detection/replay-fortigate.sh`
+   - rule 100110–100113 ต้องใช้ Sysmon config ที่รวม `sysmon-additions.xml` และ PowerShell Script Block Logging
 4. `agent_groups -a -g cust-abc` แล้ววาง `agent.conf` ที่ `/var/ossec/etc/shared/cust-abc/`
 5. สร้าง API user `actionsvc` ที่มีสิทธิ์ `active-response:command` และ `agent:read` เท่านั้น
 6. `systemctl restart wazuh-manager`
@@ -94,6 +95,8 @@ Agent บน Windows (`deploy/wazuh/agent-windows/`)
 เริ่มต้นแนะนำให้เปลี่ยน `tier` ทุกกฎเป็น `approve` 1–2 สัปดาห์ ดูว่ามี false positive แค่ไหน แล้วค่อยเปิด `auto`
 
 ## 9. ทดสอบก่อนส่งมอบ
+
+ทดสอบการตรวจจับ ransomware / spyware ทั้งชุดด้วย [tests/detection](../tests/detection/README.md) ก่อน แล้วค่อยไล่ตารางด้านล่าง
 
 ทดสอบบน VM ที่ทำ snapshot ไว้เท่านั้น
 

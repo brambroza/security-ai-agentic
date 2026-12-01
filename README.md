@@ -49,6 +49,7 @@ src/ActionService/          .NET 8 minimal API
   wwwroot/liff/             หน้า LIFF สำหรับใส่ PIN และดูรายละเอียดใน LINE
 web/console/                Action Console (React + MUI) เสิร์ฟที่ /console
 tests/ActionService.Tests/  xUnit
+tests/detection/            จำลองพฤติกรรม ransomware / spyware แล้วตรวจว่า rule ยิงครบ
 deploy/                     docker-compose, schema, config ของ Wazuh / Zabbix / FortiGate / NetBox
 docs/                       ขั้นตอนติดตั้งและสถาปัตยกรรม
 ```
@@ -83,6 +84,6 @@ cd web/console && npm install && npm run dev # console ที่ http://localhos
 
 ## สถานะ
 
-- ผ่าน: unit test 31 รายการ (policy, parser, LINE signature/postback, PIN, template), schema บน PostgreSQL 16, type-check และ build ของ console
-- **ยังไม่ได้ทดสอบกับอุปกรณ์จริง**: Wazuh API active response (รูปแบบ body และชื่อ command ต่างกันได้ตามเวอร์ชัน), FortiOS REST API, สคริปต์ PowerShell บน Windows, LIFF บนมือถือจริง
+- ผ่าน: unit test 40 รายการ (policy, parser, LINE signature/postback, PIN, template), schema บน PostgreSQL 16, type-check และ build ของ console, regex ของ rule ทุกตัวกับตัวอย่าง 27 กรณี, test ของ checker 4 รายการ
+- **ยังไม่ได้ทดสอบกับอุปกรณ์จริง**: rule 100103 และ 100110–100116 บน Wazuh จริง (ใช้ `tests/detection`), Wazuh API active response (รูปแบบ body และชื่อ command ต่างกันได้ตามเวอร์ชัน), FortiOS REST API, สคริปต์ PowerShell บน Windows, LIFF บนมือถือจริง
 - ต้องทดสอบใน lab ตาม checklist ใน [docs/setup.md](docs/setup.md#9-ทดสอบก่อนส่งมอบ) ก่อนใช้กับลูกค้า

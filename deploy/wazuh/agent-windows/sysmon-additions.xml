@@ -1,0 +1,29 @@
+<!--
+  ส่วนเพิ่มสำหรับ Sysmon config ที่ใช้อยู่ (SwiftOnSecurity / sysmon-modular)
+  คัดลอกแต่ละ <Rule> ไปใส่ใน <RuleGroup> ที่มี event ชนิดเดียวกันและ onmatch="include"
+  แล้วอัปเดต:  Sysmon64.exe -c sysmonconfig.xml
+
+  ใช้กับ rule:
+    100110  FileCreate (event 11) ไฟล์รหัสผ่าน/cookie ของ browser
+    100113  RegistryEvent (event 13) Run / RunOnce
+-->
+<Sysmon schemaversion="4.90">
+  <EventFiltering>
+    <RuleGroup name="spyware-filecreate" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="end with">\Login Data</TargetFilename>
+        <TargetFilename condition="end with">\Cookies</TargetFilename>
+        <TargetFilename condition="end with">\Web Data</TargetFilename>
+        <TargetFilename condition="end with">\Local State</TargetFilename>
+        <TargetFilename condition="end with">\key4.db</TargetFilename>
+        <TargetFilename condition="end with">\logins.json</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+    <RuleGroup name="spyware-runkeys" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run\</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\RunOnce\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

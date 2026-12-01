@@ -43,11 +43,15 @@ public sealed class WazuhClient(HttpClient http, WazuhOptions opt)
         finally { Gate.Release(); }
     }
 
-    /// <summary>target เป็น agent id อยู่แล้ว (ตัวเลข) ใช้ได้เลย ถ้าเป็นชื่อเครื่อง (จาก Zabbix) จะค้นหา id ให้</summary>
+    /// <summary>
+    /// target เป็น agent id (ตัวเลข) ใช้ได้เลย ถ้าเป็นชื่อเครื่อง (จาก Zabbix) หรือ IP (จาก FortiGate) จะค้นหา id ให้
+    /// </summary>
     public async Task<string> ResolveAgentIdAsync(string target)
     {
         if (target.All(char.IsDigit)) return target;
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"/agents?name={Uri.EscapeDataString(target)}&select=id");
+        var filter = System.Net.IPAddress.TryParse(target, out _) ? "ip" : "name";
+        using var req = new HttpRequestMessage(HttpMethod.Get,
+            $"/agents?{filter}={Uri.EscapeDataString(target)}&select=id");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync());
         using var res = await http.SendAsync(req);
         res.EnsureSuccessStatusCode();

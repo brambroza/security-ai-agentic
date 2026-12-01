@@ -17,6 +17,17 @@ jobs:
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release --verbosity normal
 
+  detection-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v tests/detection/test_check_detections.py
+      - run: bash -n tests/detection/replay-fortigate.sh
+      - run: python -c "import json; json.load(open('tests/detection/plan.json'))"
+
   schema:
     runs-on: ubuntu-latest
     services:

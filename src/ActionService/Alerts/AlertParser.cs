@@ -25,14 +25,16 @@ public static class AlertParser
         var groups = rule?.Arr("groups") ?? [];
         var agentName = agent?.Str("name");
         var srcIp = data?.Str("srcip") ?? data?.Str("src_ip");
+        var dstIp = data?.Str("dstip") ?? data?.Str("dst_ip");
         var reference = j.Str("id") ?? $"{j.Str("timestamp")}:{ruleId}:{agent?.Str("id")}";
 
         var summary = $"{desc} (rule {ruleId}, level {level})"
                       + (agentName is null ? "" : $" ที่ {agentName}")
-                      + (srcIp is null ? "" : $" จาก {srcIp}");
+                      + (srcIp is null ? "" : $" จาก {srcIp}")
+                      + (dstIp is null ? "" : $" ไป {dstIp}");
 
         return new Alert("wazuh", reference, ruleId, level, groups, desc,
-            agent?.Str("id"), agentName, agent?.Str("ip"), srcIp, null, false, summary);
+            agent?.Str("id"), agentName, agent?.Str("ip"), srcIp, dstIp, null, false, summary);
     }
 
     static Alert FromZabbix(JsonElement j)
@@ -54,7 +56,7 @@ public static class AlertParser
 
         var summary = $"{trigger} ที่ {host} (severity {severity})" + (value is null ? "" : $" ค่า {value}");
         return new Alert("zabbix", j.Str("event_id") ?? Guid.NewGuid().ToString(), null, level, ["zabbix"],
-            trigger, null, host, null, null, host, resolved, summary);
+            trigger, null, host, null, null, null, host, resolved, summary);
     }
 }
 

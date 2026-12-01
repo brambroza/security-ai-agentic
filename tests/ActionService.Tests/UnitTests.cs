@@ -40,7 +40,7 @@ public class AlertParserTests
           "id": "1733042400.123",
           "rule": { "id": "100101", "level": 12, "description": "Mass file modification", "groups": ["ransomware"] },
           "agent": { "id": "007", "name": "FS-01", "ip": "10.0.20.11" },
-          "data": { "srcip": "10.0.10.57" }
+          "data": { "srcip": "10.0.10.57", "dstip": "45.9.148.10" }
         }
         """).RootElement;
         var a = AlertParser.Parse("wazuh", json);
@@ -48,6 +48,7 @@ public class AlertParserTests
         Assert.Equal(12, a.Level);
         Assert.Equal("007", a.AgentId);
         Assert.Equal("10.0.10.57", a.SrcIp);
+        Assert.Equal("45.9.148.10", a.DstIp);
         Assert.Contains("ransomware", a.Groups);
         Assert.Equal("1733042400.123", a.Ref);
     }

@@ -1,0 +1,15 @@
+{
+  "steps": [
+    { "id": "R1", "scenario": "ransomware", "technique": "T1486", "expect_rule": 100100, "what": "rename ไฟล์ล่อใน 000_canary แล้วเปลี่ยนกลับ" },
+    { "id": "R2", "scenario": "ransomware", "technique": "T1486", "expect_rule": 100101, "what": "แก้ไฟล์ทดสอบ 60 ไฟล์ใน share ภายในไม่กี่วินาที" },
+    { "id": "R3", "scenario": "ransomware", "technique": "T1490", "expect_rule": 100102, "what": "vssadmin delete shadows กับ shadow id ที่ไม่มีอยู่จริง" },
+    { "id": "R4", "scenario": "ransomware", "technique": "T1489", "expect_rule": 100103, "what": "sc.exe stop VSS" },
+    { "id": "S1", "scenario": "spyware", "technique": "T1555.003", "expect_rule": 100110, "what": "PowerShell สร้างไฟล์ชื่อ Login Data ปลอมใน TEMP" },
+    { "id": "S2", "scenario": "spyware", "technique": "T1056.001", "expect_rule": 100111, "what": "PowerShell ประกาศและเรียก GetAsyncKeyState 1 ครั้ง" },
+    { "id": "S3", "scenario": "spyware", "technique": "T1113", "expect_rule": 100112, "what": "PowerShell CopyFromScreen ขนาด 1x1 pixel" },
+    { "id": "S4", "scenario": "spyware", "technique": "T1547.001", "expect_rule": 100113, "what": "เขียน HKCU Run ชื่อ WzSimTest แล้วลบ" },
+    { "id": "S5", "scenario": "spyware", "technique": "T1567.002", "expect_rule": 100115, "what": "รัน whoami.exe ที่เปลี่ยนชื่อเป็น rclone.exe พร้อม argument copy" },
+    { "id": "F1", "scenario": "fortigate", "technique": "T1071.001", "expect_rule": 100114, "what": "replay log FortiGate webfilter Newly Registered Domain" },
+    { "id": "F2", "scenario": "fortigate", "technique": "T1041", "expect_rule": 100116, "what": "replay log FortiGate traffic sentbyte 300 MB" }
+  ]
+}

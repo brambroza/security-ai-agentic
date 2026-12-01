@@ -27,6 +27,43 @@
       "verify": [ "zabbix:ERP-01" ]
     },
     {
+      "name": "critical-service-stopped",
+      "action": "isolate_host",
+      "tier": "approve",
+      "title": "Isolate เครื่อง {target} (หยุด service สำคัญ)",
+      "target": "agent_id",
+      "when": [ { "source": "wazuh", "rule_ids": [100103] } ]
+    },
+    {
+      "name": "spyware-on-host",
+      "action": "isolate_host",
+      "tier": "approve",                 // spyware มี false positive มากกว่า ransomware จึงให้คนตัดสิน
+      "title": "Isolate เครื่อง {target} (สงสัย spyware)",
+      "target": "agent_id",
+      "when": [ { "source": "wazuh", "rule_ids": [100110, 100111, 100112, 100113, 100115] } ]
+    },
+    {
+      "name": "c2-destination",
+      "action": "block_external_ip",
+      "tier": "auto",
+      "title": "Drop ปลายทาง C2 {target}",
+      "target": "dstip",
+      "external_only": true,
+      "ttl_hours": 72,
+      "max_per_hour": 30,
+      "when": [ { "source": "wazuh", "rule_ids": [100114] } ]
+    },
+    {
+      "name": "large-upload",
+      "action": "isolate_host",
+      "tier": "approve",
+      "title": "Isolate เครื่อง {target} (ส่งข้อมูลออกปริมาณมาก)",
+      "target": "srcip",
+      "internal_only": true,
+      "never_touch": [ "10.0.0.0/24" ],   // Management VLAN
+      "when": [ { "source": "wazuh", "rule_ids": [100116] } ]
+    },
+    {
       "name": "external-brute-force",
       "action": "block_external_ip",
       "tier": "auto",

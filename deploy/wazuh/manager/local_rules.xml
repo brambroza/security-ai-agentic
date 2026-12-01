@@ -28,4 +28,92 @@
     <mitre><id>T1490</id></mitre>
   </rule>
 
+  <!-- ===== ransomware: หยุด service สำคัญก่อนเข้ารหัส (T1489) ===== -->
+  <rule id="100103" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)((net1?|sc)(\.exe)?"?\s+stop\s+"?(vss|wbengine|sql\w*|mssql\w*|veeam\w*|backup\w*|wazuh\w*|windefend|sense|sophos\w*)\b|sc(\.exe)?"?\s+config\s+"?(vss|wbengine|sql\w*|mssql\w*|veeam\w*|backup\w*|wazuh\w*|windefend|sense|sophos\w*)"?\s+start=\s*disabled|taskkill.+(sqlservr|veeam|wazuh))</field>
+    <description>Critical service stopped/disabled (backup, DB, security) - possible ransomware prep</description>
+    <mitre><id>T1489</id></mitre>
+  </rule>
+
+</group>
+
+<!--
+  ===== spyware / infostealer =====
+  ต้องใช้ Sysmon config ที่รวม deploy/wazuh/agent-windows/sysmon-additions.xml
+  และเปิด PowerShell Script Block Logging (install-agent.ps1 ตั้งให้)
+  ใช้ if_group sysmon / windows + เลข eventID เพื่อไม่ผูกกับเลข rule ของ ruleset แต่ละเวอร์ชัน
+-->
+<group name="spyware,">
+
+  <!-- T1555.003: process ที่ไม่ใช่ browser สร้าง/คัดลอกไฟล์รหัสผ่านหรือ cookie ของ browser -->
+  <rule id="100110" level="12">
+    <if_group>sysmon</if_group>
+    <field name="win.system.eventID">^11$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\(Login Data|Cookies|Web Data|Local State|key4\.db|logins\.json)$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\(chrome|msedge|firefox|brave|opera|vivaldi|msedgewebview2)\.exe$</field>
+    <description>Browser credential store copied by non-browser process - possible infostealer</description>
+    <mitre><id>T1555.003</id></mitre>
+  </rule>
+
+  <!-- T1056.001: PowerShell ที่เรียก API ดักคีย์บอร์ด -->
+  <rule id="100111" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4104$</field>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(GetAsyncKeyState|SetWindowsHookEx|GetKeyboardState)</field>
+    <description>PowerShell keylogging API use - possible spyware</description>
+    <mitre><id>T1056.001</id></mitre>
+  </rule>
+
+  <!-- T1113: PowerShell แคปหน้าจอ -->
+  <rule id="100112" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4104$</field>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(CopyFromScreen|PrintWindow)</field>
+    <description>PowerShell screen capture - possible spyware</description>
+    <mitre><id>T1113</id></mitre>
+  </rule>
+
+  <!-- T1547.001: เขียน Run / RunOnce จาก process ที่ไม่ใช่ตัวติดตั้งโปรแกรม -->
+  <rule id="100113" level="10">
+    <if_group>sysmon</if_group>
+    <field name="win.system.eventID">^13$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\CurrentVersion\\Run(Once)?\\</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)(^C:\\Program Files( \(x86\))?\\|\\(msiexec|TrustedInstaller|setup\w*|OneDrive\w*)\.exe$)</field>
+    <description>New Run key persistence by non-installer process - possible spyware</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <!-- T1567.002: เครื่องมือ sync ขึ้น cloud ที่ infostealer / ransomware ใช้ส่งข้อมูลออก -->
+  <rule id="100115" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\\|^|\s|")(rclone|megacmd\w*|mega-put|restic)(\.exe)?"?\s+(copy|sync|move|put|backup)\b</field>
+    <description>Cloud sync/exfiltration tool executed - possible data exfiltration</description>
+    <mitre><id>T1567.002</id></mitre>
+  </rule>
+
+</group>
+
+<!--
+  ===== FortiGate: C2 และการส่งข้อมูลออกปริมาณมาก =====
+  match กับ log ดิบ (ไม่พึ่งชื่อ field ของ decoder) ทดสอบด้วย tests/detection/replay-fortigate.sh
+-->
+<group name="fortigate,exfil,">
+
+  <!-- T1071.001: เครื่องภายในติดต่อโดเมนใหม่ / มัลแวร์ / botnet -->
+  <rule id="100114" level="12">
+    <if_group>fortigate</if_group>
+    <regex type="pcre2">(catdesc="(Newly Registered Domain|Newly Observed Domain|Malicious Websites|Spam URLs|Phishing)"|appcat="Botnet"|attack="[^"]*Botnet)</regex>
+    <description>Internal host contacted newly registered / malicious / botnet destination - possible C2</description>
+    <mitre><id>T1071.001</id></mitre>
+  </rule>
+
+  <!-- T1041: session เดียวส่งข้อมูลออกเกิน 100 MB -->
+  <rule id="100116" level="10">
+    <if_group>fortigate</if_group>
+    <regex type="pcre2">srcip=(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)\S+ .*dstip=(?!10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)\S+.*sentbyte=\d{9,}</regex>
+    <description>Large outbound transfer (over 100 MB in one session) - possible exfiltration</description>
+    <mitre><id>T1041</id></mitre>
+  </rule>
+
 </group>

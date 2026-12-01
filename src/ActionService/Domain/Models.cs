@@ -27,6 +27,7 @@ public sealed record Alert(
     string? AgentName,
     string? AgentIp,
     string? SrcIp,
+    string? DstIp,
     string? Host,
     bool Resolved,
     string Summary);

@@ -16,3 +16,6 @@ src/ActionService/wwwroot/console/
 deploy/.env
 deploy/certs/*.crt
 appsettings.*.local.json
+
+# Python
+__pycache__/
