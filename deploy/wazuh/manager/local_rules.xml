@@ -1,0 +1,31 @@
+<!--
+  /var/ossec/etc/rules/local_rules.xml
+  ทดสอบก่อนใช้: /var/ossec/bin/wazuh-logtest
+  ตรวจว่า rule id ไม่ชนกับ rule ชุดอื่นที่ติดตั้งไว้ (เช่น SOCFortress)
+-->
+<group name="ransomware,">
+
+  <!-- ไฟล์ล่อใน 000_canary ถูกแก้หรือลบ -->
+  <rule id="100100" level="15">
+    <if_sid>550,553</if_sid>
+    <field name="file" type="pcre2">(?i)\\000_canary\\</field>
+    <description>Canary file modified/deleted - possible ransomware</description>
+    <mitre><id>T1486</id></mitre>
+  </rule>
+
+  <!-- ไฟล์ถูกแก้เกิน 50 ไฟล์ใน 60 วินาที -->
+  <rule id="100101" level="12" frequency="50" timeframe="60">
+    <if_matched_sid>550</if_matched_sid>
+    <description>Mass file modification - possible ransomware</description>
+    <mitre><id>T1486</id></mitre>
+  </rule>
+
+  <!-- ลบ shadow copy / ปิด recovery (ต้องมี Sysmon event 1) -->
+  <rule id="100102" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(vssadmin.+delete\s+shadows|wmic.+shadowcopy.+delete|bcdedit.+recoveryenabled\s+no|wbadmin.+delete)</field>
+    <description>Shadow copy / recovery deletion</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+</group>

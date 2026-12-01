@@ -1,0 +1,31 @@
+<!--
+  เพิ่มใน /var/ossec/etc/ossec.conf ของ Wazuh manager (ภายใน <ossec_config>)
+  แล้ว: systemctl restart wazuh-manager
+-->
+
+<!-- 1) ส่ง alert ระดับ 7 ขึ้นไปเข้า Action Service -->
+<integration>
+  <name>custom-actionsvc</name>
+  <hook_url>http://10.0.0.20:8080/alerts/wazuh</hook_url>
+  <api_key>INGEST_API_KEY</api_key>
+  <level>7</level>
+  <alert_format>json</alert_format>
+</integration>
+
+<!-- 2) command ที่ Action Service สั่งผ่าน Wazuh API
+     ไม่ผูก <active-response> กับ rule ใดๆ: ทุก action ผ่าน Action Service เพื่อให้มี audit และ rollback -->
+<command>
+  <name>isolate-host</name>
+  <executable>isolate.exe</executable>
+  <timeout_allowed>no</timeout_allowed>
+</command>
+<command>
+  <name>unisolate-host</name>
+  <executable>unisolate.exe</executable>
+  <timeout_allowed>no</timeout_allowed>
+</command>
+<command>
+  <name>restart-service</name>
+  <executable>restart-service.exe</executable>
+  <timeout_allowed>no</timeout_allowed>
+</command>

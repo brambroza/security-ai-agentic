@@ -1,0 +1,78 @@
+# วางในเครื่อง Management VLAN คู่กับ Wazuh / Zabbix
+#   cp .env.example .env   แล้วแก้ค่า
+#   docker compose up -d --build
+#   docker compose --profile llm --profile tunnel up -d   (เปิด Ollama และ Cloudflare Tunnel)
+name: security-ai-agentic
+
+services:
+  actionsvc:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__Db: Host=db;Database=actionsvc;Username=actionsvc;Password=${DB_PASSWORD}
+      Ingest__ApiKey: ${INGEST_API_KEY}
+      Console__ApiKey: ${CONSOLE_API_KEY}
+      Line__ChannelSecret: ${LINE_CHANNEL_SECRET}
+      Line__AccessToken: ${LINE_ACCESS_TOKEN}
+      Line__To: ${LINE_TO}
+      Line__LoginChannelId: ${LINE_LOGIN_CHANNEL_ID}
+      Line__LiffId: ${LINE_LIFF_ID}
+      Line__PublicBaseUrl: ${PUBLIC_BASE_URL}
+      Wazuh__BaseUrl: ${WAZUH_API_URL}
+      Wazuh__User: ${WAZUH_API_USER}
+      Wazuh__Password: ${WAZUH_API_PASSWORD}
+      FortiGate__BaseUrl: ${FGT_URL}
+      FortiGate__Token: ${FGT_TOKEN}
+      NetBox__BaseUrl: ${NETBOX_URL}
+      NetBox__Token: ${NETBOX_TOKEN}
+      Zabbix__BaseUrl: ${ZABBIX_URL}
+      Zabbix__Token: ${ZABBIX_TOKEN}
+      Llm__Provider: ${LLM_PROVIDER:-none}
+      Llm__BaseUrl: http://ollama:11434
+      Llm__Model: ${LLM_MODEL:-qwen2.5:7b}
+      Policy__Path: /config/action-policy.json
+    volumes:
+      - ../src/ActionService/action-policy.json:/config/action-policy.json:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8080:8080"     # ฟังเฉพาะ IP ของ Management VLAN
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: actionsvc
+      POSTGRES_USER: actionsvc
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed-approvers.sql:/docker-entrypoint-initdb.d/02-seed-approvers.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U actionsvc -d actionsvc"]
+      interval: 10s
+      retries: 6
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["llm"]
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  # ทางเข้าเดียวจาก internet: LINE webhook + หน้า LIFF
+  # ใน Cloudflare Zero Trust: public hostname → http://actionsvc:8080
+  # แล้วตั้ง WAF/Access ให้ผ่านเฉพาะ /line/webhook และ /liff/* (ห้ามเปิด /api และ /console)
+  cloudflared:
+    image: cloudflare/cloudflared
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  ollama: {}

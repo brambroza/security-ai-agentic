@@ -1,0 +1,67 @@
+// action-policy.json — กำหนดว่า alert แบบไหนทำ action อะไร ระดับไหน
+// tier: auto = ทำเลยแล้วแจ้ง, approve = ขออนุญาตทาง LINE, never = แจ้งให้คนจัดการเอง
+// กฎแรกที่ตรงจะถูกใช้ (เรียงจากบนลงล่าง)
+{
+  "defaults": {
+    "approval_timeout_min": 15,       // ไม่มีใครตอบ → expired + escalate ไม่ทำเอง
+    "max_auto_actions_per_hour": 20,  // auto ถี่เกินนี้ → เปลี่ยนเป็นขออนุญาต
+    "unknown_asset_tier": "approve",  // ไม่พบเครื่องใน NetBox → ห้ามทำอัตโนมัติ
+    "verify_wait_seconds": 90
+  },
+  "rules": [
+    {
+      "name": "canary-or-shadow-copy",
+      "action": "isolate_host",
+      "tier": "auto",
+      "title": "Isolate เครื่อง {target}",
+      "target": "agent_id",
+      "when": [ { "source": "wazuh", "rule_ids": [100100, 100102] } ]
+    },
+    {
+      "name": "mass-file-change",
+      "action": "isolate_host",
+      "tier": "approve",
+      "title": "Isolate เครื่อง {target}",
+      "target": "agent_id",
+      "when": [ { "source": "wazuh", "rule_ids": [100101] } ],
+      "verify": [ "zabbix:ERP-01" ]
+    },
+    {
+      "name": "external-brute-force",
+      "action": "block_external_ip",
+      "tier": "auto",
+      "title": "Drop IP {target}",
+      "target": "srcip",
+      "external_only": true,
+      "never_touch": [ "203.0.113.10/32", "203.0.113.11/32" ],  // IP สาธารณะของลูกค้าและสาขา
+      "ttl_hours": 24,
+      "max_per_hour": 30,
+      "when": [
+        { "source": "wazuh", "rule_groups": [ "authentication_failures" ], "min_level": 10 },
+        { "source": "wazuh", "rule_groups": [ "sslvpn" ], "min_level": 10 },
+        { "source": "wazuh", "rule_groups": [ "web", "attack" ], "min_level": 12 }
+      ]
+    },
+    {
+      "name": "internal-scan",
+      "action": "block_internal_ip",
+      "tier": "approve",
+      "title": "Block IP ภายใน {target}",
+      "target": "srcip",
+      "internal_only": true,
+      "never_touch": [ "10.0.0.0/24" ],  // Management VLAN ห้ามบล็อก
+      "when": [ { "source": "wazuh", "rule_groups": [ "recon", "scan" ], "min_level": 10 } ]
+    },
+    {
+      "name": "service-down",
+      "action": "restart_service",
+      "tier": "auto",
+      "title": "Restart {service} บน {target}",
+      "target": "host",
+      "allow_services": [ "W3SVC", "Spooler", "nginx" ],
+      "max_per_hour": 3,
+      "reversible": false,
+      "when": [ { "source": "zabbix", "description_contains": "is not running", "min_level": 5 } ]
+    }
+  ]
+}

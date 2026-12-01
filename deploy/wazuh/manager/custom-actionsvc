@@ -1,0 +1,24 @@
+#!/var/ossec/framework/python/bin/python3
+# วางที่ /var/ossec/integrations/custom-actionsvc
+#   chown root:wazuh /var/ossec/integrations/custom-actionsvc
+#   chmod 750 /var/ossec/integrations/custom-actionsvc
+# Wazuh เรียกด้วย: <alert_file> <api_key> <hook_url>
+import json
+import sys
+import urllib.request
+
+alert_file, api_key, hook_url = sys.argv[1], sys.argv[2], sys.argv[3]
+with open(alert_file) as f:
+    alert = json.load(f)
+
+req = urllib.request.Request(
+    hook_url,
+    data=json.dumps(alert).encode(),
+    headers={"Content-Type": "application/json", "X-Api-Key": api_key},
+    method="POST",
+)
+try:
+    urllib.request.urlopen(req, timeout=10)
+except Exception as exc:  # ไม่ให้ integration ค้าง; error จะอยู่ใน integrations.log
+    print(f"actionsvc error: {exc}", file=sys.stderr)
+    sys.exit(1)

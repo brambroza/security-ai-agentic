@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+
+# build output ของ console (Dockerfile build ให้เอง)
+src/ActionService/wwwroot/console/
+
+# secrets
+.env
+deploy/.env
+deploy/certs/*.crt
+appsettings.*.local.json
