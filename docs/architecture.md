@@ -5,13 +5,17 @@
 ```mermaid
 flowchart TB
   I[Internet<br/>LINE API · Off-site backup · ผู้โจมตี] --- F
-  F[FortiGate<br/>ทุก VLAN วิ่งผ่าน policy]
-  F --- U[VLAN 10 Users<br/>PC + Wazuh agent + Sysmon + Zabbix agent]
-  F --- S[VLAN 20 Servers<br/>File server, ERP + Wazuh agent + FIM]
-  F --- M[VLAN 99 Management<br/>Wazuh · Zabbix · Action Service · NetBox]
-  F --- B[VLAN 50 Backup<br/>NAS immutable snapshot ไม่ join AD]
+  F[FortiGate<br/>gateway ของทุก VLAN · policy · log]
+  F ===|802.1Q trunk บน LACP 2 เส้น| C[Core switch<br/>L2 เท่านั้น ไม่ route]
+  C --- U[VLAN 10 Users<br/>PC + Wazuh agent + Sysmon + Zabbix agent]
+  C --- S[VLAN 20 Servers<br/>File server, ERP + Wazuh agent + FIM]
+  C --- M[VLAN 99 Management<br/>Wazuh · Zabbix · Action Service · NetBox]
+  C --- B[VLAN 50 Backup<br/>NAS immutable snapshot ไม่ join AD]
   CF[Cloudflare Tunnel] -. /line/webhook, /liff/* .- M
 ```
+
+core switch ทำแค่ L2 เพื่อให้ traffic ข้าม VLAN ทุกเส้น (เช่น PC → file server ผ่าน SMB) วิ่งผ่าน policy และ log ของ FortiGate
+รายละเอียดและขั้นตอนย้าย gateway: [network-design.md](network-design.md)
 
 ## ลำดับการทำงานของ alert
 
@@ -70,4 +74,5 @@ stateDiagram-v2
 | Rollback ของ FortiGate | snapshot ใน DB แล้ว PUT กลับ | `cfg-save revert` ย้อนด้วยการ reboot |
 | ทำ action ใน worker | ตอบ LINE ทันที แล้วทำในคิว | LINE ต้องการ 200 เร็ว ส่วนการตรวจผลใช้เวลา 90 วินาที |
 | สั่ง isolate ผ่าน Action Service | ไม่ผูก active response กับ rule ใน Wazuh | ได้ audit, ข้อความผลกระทบ และ rollback ครบทุกครั้ง |
+| Routing ข้าม VLAN | FortiGate ไม่ใช่ core switch | ถ้า core route เอง traffic ภายในจะไม่ผ่าน policy, log และการ block ของ Action Service |
 | Library | ใช้แค่ Npgsql | ลด supply chain, policy เป็น JSON ใช้ System.Text.Json |

@@ -64,6 +64,7 @@ docker compose run --rm actionsvc hash-pin 482913   # ได้ hash ไปใ�
 ```
 
 ขั้นตอนเต็ม (LINE OA, LIFF, Wazuh, Zabbix, FortiGate, NetBox, Cloudflare Tunnel): [docs/setup.md](docs/setup.md)
+ออกแบบ network (core switch L2, FortiGate เป็น gateway): [docs/network-design.md](docs/network-design.md)
 
 ## Endpoint
 
