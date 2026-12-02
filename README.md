@@ -87,4 +87,4 @@ cd web/console && npm install && npm run dev # console ที่ http://localhos
 
 - ผ่าน: unit test 40 รายการ (policy, parser, LINE signature/postback, PIN, template), schema บน PostgreSQL 16, type-check และ build ของ console, regex ของ rule ทุกตัวกับตัวอย่าง 27 กรณี, test ของ checker 4 รายการ
 - **ยังไม่ได้ทดสอบกับอุปกรณ์จริง**: rule 100103 และ 100110–100116 บน Wazuh จริง (ใช้ `tests/detection`), Wazuh API active response (รูปแบบ body และชื่อ command ต่างกันได้ตามเวอร์ชัน), FortiOS REST API, สคริปต์ PowerShell บน Windows, LIFF บนมือถือจริง
-- ต้องทดสอบใน lab ตาม checklist ใน [docs/setup.md](docs/setup.md#9-ทดสอบก่อนส่งมอบ) ก่อนใช้กับลูกค้า
+- ต้องทดสอบใน lab ตาม checklist ใน [docs/setup.md](docs/setup.md#12-ทดสอบก่อนส่งมอบ) ก่อนใช้กับลูกค้า
